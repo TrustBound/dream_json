@@ -20,7 +20,7 @@
 
 ## What is Dream JSON?
 
-Dream JSON is a small set of encoders for the two fields that `gleam_json` leaves to you: an optional value and a timestamp. `None` becomes `null` and `Some` becomes the value, and a timestamp becomes one exact RFC 3339 string in UTC, so every service that reads your JSON sees the same text for the same time.
+Dream JSON makes the awkward parts of JSON boring. Missing values and timestamps come out the same way every time, in the form other services expect. Every system that reads your data agrees on what it says, down to the moment. It's a small package that saves you from writing the same careful code in every project.
 
 ## Features
 
