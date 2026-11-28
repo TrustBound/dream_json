@@ -1,6 +1,6 @@
 name = "dream_json"
 version = "2.0.0"
-description = "JSON encoding utilities for Gleam applications"
+description = "Optional values and timestamps to JSON for Gleam. Missing means null."
 licences = ["MIT"]
 repository = { type = "github", user = "TrustBound", repo = "dream_json" }
 links = [
