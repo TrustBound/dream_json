@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/TrustBound/dream/main/ricky_and_lucy.png" alt="Ricky Moony and Lucy, a moon shaped mascot for Dream with the star shaped mascot for Gleam, each with cute cartoon eyes and a smile" width="200">
 
-<b>JSON encoding utilities for Gleam applications.</b>
+<b>Optional values and timestamps to JSON for Gleam. Missing means null.</b>
 
 </div>
 
@@ -18,24 +18,42 @@
 
 <br />
 
-# dream_json
+## What is Dream JSON?
 
-A standalone module with convenience functions that encode optional values and timestamps to JSON. It is built with the same quality standards as [Dream](https://github.com/TrustBound/dream), but it is completely independent. Use it in any Gleam project.
+Dream JSON makes the awkward parts of JSON boring. Missing values and timestamps come out the same way every time, in the form other services expect. Every system that reads your data agrees on what it says, down to the moment. It's a small package that saves you from writing the same careful code in every project.
 
 ## Features
 
-- ✅ Encode optional values to JSON (`null` if `None`)
-- ✅ Timestamp encoding helpers
-- ✅ Support for strings, integers, floats, and booleans
-- ✅ Zero runtime dependencies on Dream (can be used independently)
+### Optional values
 
-## Installation
+An `Option` goes to JSON in one call. [Read more](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md#which-encoder-for-which-field).
 
-```bash
-gleam add dream_json
-```
+| Feature                 | What you get                                                            |
+| ----------------------- | ----------------------------------------------------------------------- |
+| 🔤 **Optional string**  | `optional_string`: a JSON string for `Some`, `null` for `None`          |
+| 🔢 **Optional numbers** | `optional_int` and `optional_float`; a whole `Float` keeps its fraction |
+| ✔️ **Optional bool**     | `optional_bool`: `true` or `false` for `Some`, `null` for `None`        |
 
-## Quick Start
+### Timestamps
+
+One string for each time, in UTC. [Read more](https://github.com/TrustBound/dream_json/blob/main/docs/guides/timestamps.md#what-the-string-looks-like).
+
+| Feature                   | What you get                                                                |
+| ------------------------- | --------------------------------------------------------------------------- |
+| 🕒 **Optional timestamp** | `timestamp`: an RFC 3339 string in UTC for `Some`, `null` for `None`        |
+| 🔗 **Timestamp string**   | `timestamp_to_string`: the same string for a timestamp that is always there |
+| 🧮 **Exact fractions**    | Up to nine digits of a second, with trailing zeros removed                  |
+
+### Leave a field out
+
+For APIs that read a missing key and a `null` key differently. [Read more](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md#step-4-leave-a-field-out-instead-of-null).
+
+| Feature                      | What you get                                                               |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| ✂️ **Drop the Nones**         | Build the list of fields yourself and keep only the ones that have a value |
+| 📦 **Works with gleam_json** | Every encoder returns a `Json` value, so it sits inside any `json.object`  |
+
+## A Quick Example
 
 ### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/docs/guides/getting-started.md#build-a-user-object-"><img align="right" alt="Guide: Getting started: turn a record into a JSON response" title="Guide: Getting started: turn a record into a JSON response" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
@@ -57,37 +75,36 @@ pub fn user_json(created_at: Timestamp) -> String {
 }
 ```
 
+**Run this:** `user_json(created_at)` → a JSON string with the name, the email, `"age":null` and `created_at` as an RFC 3339 string.
+
+## Installation
+
+```sh
+gleam add dream_json
+```
+
 ## Guides
 
 - [Getting started: turn a record into a JSON response](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md): install the package, write an encoder for a record with optional fields and timestamps, build a response body and test it
 - [Send timestamps and read them back](https://github.com/TrustBound/dream_json/blob/main/docs/guides/timestamps.md): the exact RFC 3339 string for each timestamp, a decoder that reads it back, and what to do with bad input
+- [API reference](https://hexdocs.pm/dream_json): every module and function on HexDocs
 
-## API Reference
+## Requirements
 
-The full API reference is on [HexDocs](https://hexdocs.pm/dream_json). The guides show each function where a task needs it.
-
-## Design Principles
-
-dream_json follows Dream's [design principles](https://github.com/TrustBound/dream/blob/release/3.0.0/docs/reference/design-principles.md) and [contributing guide](https://github.com/TrustBound/dream/blob/release/3.0.0/docs/contributing/contributing.md).
+- Gleam 1.19.2 or newer (the version CI uses).
+- Erlang/OTP 28 in CI.
+- Dependencies: `gleam_stdlib`, `gleam_json` and `gleam_time`.
 
 ## About Dream
 
 [Dream](https://github.com/TrustBound/dream) is a collection of Gleam packages for building production web applications. Each package implements its standards completely, shares the same naming and style as the others, and is fully tested. TrustBound builds Dream for its own production systems and shares it in the hope that it helps yours.
 
-dream_json works on its own. You don't need the rest of Dream to use it.
+Dream JSON works on its own. You don't need the rest of Dream to use it.
 
 ## Contributing
 
-See the [Contributing Guide](https://github.com/TrustBound/dream_json/blob/main/CONTRIBUTING.md) for guidelines.
-
----
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
 MIT — see [LICENSE.md](https://github.com/TrustBound/dream_json/blob/main/LICENSE.md)
-
----
-
-<div align="center">
-  <sub>Built in Gleam, on the BEAM, by the <a href="https://github.com/trustbound/dream">Dream Team</a> ❤️</sub>
-</div>
