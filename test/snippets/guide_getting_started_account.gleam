@@ -3,10 +3,15 @@
 //// Turns an account record with optional fields and timestamps into the
 //// JSON body of an API response.
 
-import dream_json/json_encoders as encoders
-import gleam/json.{type Json}
+import dream_json/json_encoders.{
+  optional_bool, optional_float, optional_int, optional_string,
+  timestamp_to_string,
+} as encoders
+import gleam/json.{type Json, array, int, nullable, object, string, to_string}
 import gleam/option.{type Option, None, Some}
-import gleam/time/timestamp.{type Timestamp}
+import gleam/time/timestamp.{
+  type Timestamp, from_unix_seconds, from_unix_seconds_and_nanoseconds,
+}
 
 pub type Account {
   Account(
@@ -23,25 +28,22 @@ pub type Account {
 }
 
 pub fn account_to_json(account: Account) -> Json {
-  json.object([
-    #("id", json.int(account.id)),
-    #("name", json.string(account.name)),
-    #("nickname", encoders.optional_string(account.nickname)),
-    #("age", encoders.optional_int(account.age)),
-    #("rating", encoders.optional_float(account.rating)),
-    #("newsletter", encoders.optional_bool(account.newsletter)),
-    #("tags", json.nullable(account.tags, json.array(_, json.string))),
-    #(
-      "created_at",
-      json.string(encoders.timestamp_to_string(account.created_at)),
-    ),
+  object([
+    #("id", int(account.id)),
+    #("name", string(account.name)),
+    #("nickname", optional_string(account.nickname)),
+    #("age", optional_int(account.age)),
+    #("rating", optional_float(account.rating)),
+    #("newsletter", optional_bool(account.newsletter)),
+    #("tags", nullable(account.tags, array(_, string))),
+    #("created_at", string(timestamp_to_string(account.created_at))),
     #("last_login_at", encoders.timestamp(account.last_login_at)),
   ])
 }
 
 pub fn accounts_body(accounts: List(Account)) -> String {
-  json.object([#("accounts", json.array(accounts, account_to_json))])
-  |> json.to_string()
+  object([#("accounts", array(accounts, account_to_json))])
+  |> to_string()
 }
 
 pub fn example_accounts() -> List(Account) {
@@ -54,8 +56,8 @@ pub fn example_accounts() -> List(Account) {
       rating: Some(4.5),
       newsletter: Some(True),
       tags: Some(["admin", "beta"]),
-      created_at: timestamp.from_unix_seconds(1_700_000_000),
-      last_login_at: Some(timestamp.from_unix_seconds_and_nanoseconds(
+      created_at: from_unix_seconds(1_700_000_000),
+      last_login_at: Some(from_unix_seconds_and_nanoseconds(
         1_700_086_400,
         250_000_000,
       )),
@@ -68,7 +70,7 @@ pub fn example_accounts() -> List(Account) {
       rating: None,
       newsletter: None,
       tags: None,
-      created_at: timestamp.from_unix_seconds(1_700_003_600),
+      created_at: from_unix_seconds(1_700_003_600),
       last_login_at: None,
     ),
   ]

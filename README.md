@@ -55,23 +55,23 @@ For APIs that read a missing key and a `null` key differently. [Read more](https
 
 ## A Quick Example
 
-### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/docs/guides/getting-started.md#build-a-user-object-"><img align="right" alt="Guide: Getting started: turn a record into a JSON response" title="Guide: Getting started: turn a record into a JSON response" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/docs/guides/getting-started.md#build-a-user-object-"><img align="right" alt="Guide: Getting started: turn a record into a JSON response" title="Guide: Getting started: turn a record into a JSON response" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```gleam
-import dream_json/json_encoders as encoders
-import gleam/json
-import gleam/option
+import dream_json/json_encoders.{optional_int, optional_string} as encoders
+import gleam/json.{object, string, to_string}
+import gleam/option.{None, Some}
 import gleam/time/timestamp.{type Timestamp}
 
 pub fn user_json(created_at: Timestamp) -> String {
-  json.object([
-    #("name", json.string("Alice")),
-    #("email", encoders.optional_string(option.Some("alice@example.com"))),
+  object([
+    #("name", string("Alice")),
+    #("email", optional_string(Some("alice@example.com"))),
     // Encodes as null
-    #("age", encoders.optional_int(option.None)),
-    #("created_at", encoders.timestamp(option.Some(created_at))),
+    #("age", optional_int(None)),
+    #("created_at", encoders.timestamp(Some(created_at))),
   ])
-  |> json.to_string()
+  |> to_string()
 }
 ```
 

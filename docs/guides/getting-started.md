@@ -42,29 +42,29 @@ Each example below is a complete module. Put it in `src/`, call its public funct
 
 dream_json has one module, `dream_json/json_encoders`. The examples import it as `encoders`. Each of its functions returns a `json.Json` value, so it goes anywhere that `gleam_json` takes one, such as an entry of `json.object`:
 
-### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_json/json_encoders as encoders
-import gleam/json
-import gleam/option
+import dream_json/json_encoders.{optional_int, optional_string} as encoders
+import gleam/json.{object, string, to_string}
+import gleam/option.{None, Some}
 import gleam/time/timestamp.{type Timestamp}
 
 pub fn user_json(created_at: Timestamp) -> String {
-  json.object([
-    #("name", json.string("Alice")),
-    #("email", encoders.optional_string(option.Some("alice@example.com"))),
+  object([
+    #("name", string("Alice")),
+    #("email", optional_string(Some("alice@example.com"))),
     // Encodes as null
-    #("age", encoders.optional_int(option.None)),
-    #("created_at", encoders.timestamp(option.Some(created_at))),
+    #("age", optional_int(None)),
+    #("created_at", encoders.timestamp(Some(created_at))),
   ])
-  |> json.to_string()
+  |> to_string()
 }
 ```
 
 Call it with the time `1_700_000_000` seconds after the Unix epoch:
 
-### The JSON of a user <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/outputs/guide_getting_started_user_json.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The JSON of a user <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_getting_started_user_json.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 user_json(timestamp.from_unix_seconds(1_700_000_000))
@@ -82,13 +82,18 @@ Here is what each field does:
 
 In a real program, the values come from a record, and one function turns the record into JSON. Put that function next to the type, so that each handler that returns the record uses the same JSON. Here is an account with each kind of optional field:
 
-### Encode an account record <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_getting_started_account.gleam#L6-L40"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Encode an account record <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_account.gleam#L6-L42"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_json/json_encoders as encoders
-import gleam/json.{type Json}
+import dream_json/json_encoders.{
+  optional_bool, optional_float, optional_int, optional_string,
+  timestamp_to_string,
+} as encoders
+import gleam/json.{type Json, array, int, nullable, object, string, to_string}
 import gleam/option.{type Option, None, Some}
-import gleam/time/timestamp.{type Timestamp}
+import gleam/time/timestamp.{
+  type Timestamp, from_unix_seconds, from_unix_seconds_and_nanoseconds,
+}
 
 pub type Account {
   Account(
@@ -105,18 +110,15 @@ pub type Account {
 }
 
 pub fn account_to_json(account: Account) -> Json {
-  json.object([
-    #("id", json.int(account.id)),
-    #("name", json.string(account.name)),
-    #("nickname", encoders.optional_string(account.nickname)),
-    #("age", encoders.optional_int(account.age)),
-    #("rating", encoders.optional_float(account.rating)),
-    #("newsletter", encoders.optional_bool(account.newsletter)),
-    #("tags", json.nullable(account.tags, json.array(_, json.string))),
-    #(
-      "created_at",
-      json.string(encoders.timestamp_to_string(account.created_at)),
-    ),
+  object([
+    #("id", int(account.id)),
+    #("name", string(account.name)),
+    #("nickname", optional_string(account.nickname)),
+    #("age", optional_int(account.age)),
+    #("rating", optional_float(account.rating)),
+    #("newsletter", optional_bool(account.newsletter)),
+    #("tags", nullable(account.tags, array(_, string))),
+    #("created_at", string(timestamp_to_string(account.created_at))),
     #("last_login_at", encoders.timestamp(account.last_login_at)),
   ])
 }
@@ -135,12 +137,12 @@ Each field uses the encoder for its type:
 
 A list endpoint returns many accounts in one body. This code goes in the same module as `account_to_json`. `example_accounts` gives two accounts to try it with: Alice has every field, and Bob has only the required ones.
 
-### Build the body of a list response <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_getting_started_account.gleam#L42-L75"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Build the body of a list response <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_account.gleam#L44-L77"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn accounts_body(accounts: List(Account)) -> String {
-  json.object([#("accounts", json.array(accounts, account_to_json))])
-  |> json.to_string()
+  object([#("accounts", array(accounts, account_to_json))])
+  |> to_string()
 }
 
 pub fn example_accounts() -> List(Account) {
@@ -153,8 +155,8 @@ pub fn example_accounts() -> List(Account) {
       rating: Some(4.5),
       newsletter: Some(True),
       tags: Some(["admin", "beta"]),
-      created_at: timestamp.from_unix_seconds(1_700_000_000),
-      last_login_at: Some(timestamp.from_unix_seconds_and_nanoseconds(
+      created_at: from_unix_seconds(1_700_000_000),
+      last_login_at: Some(from_unix_seconds_and_nanoseconds(
         1_700_086_400,
         250_000_000,
       )),
@@ -167,7 +169,7 @@ pub fn example_accounts() -> List(Account) {
       rating: None,
       newsletter: None,
       tags: None,
-      created_at: timestamp.from_unix_seconds(1_700_003_600),
+      created_at: from_unix_seconds(1_700_003_600),
       last_login_at: None,
     ),
   ]
@@ -176,7 +178,7 @@ pub fn example_accounts() -> List(Account) {
 
 `json.array` calls `account_to_json` for each account, and `json.to_string` turns the result into the text that you send. `accounts_body(example_accounts())` returns this, on one line:
 
-### The body of both accounts <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/outputs/guide_getting_started_accounts_body.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The body of both accounts <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_getting_started_accounts_body.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"accounts":[{"id":1,"name":"Alice","nickname":"Al","age":36,"rating":4.5,"newsletter":true,"tags":["admin","beta"],"created_at":"2023-11-14T22:13:20Z","last_login_at":"2023-11-15T22:13:20.25Z"},{"id":2,"name":"Bob","nickname":null,"age":null,"rating":null,"newsletter":null,"tags":null,"created_at":"2023-11-14T23:13:20Z","last_login_at":null}]}
@@ -193,26 +195,18 @@ Look at two things in this output:
 
 Some APIs read a missing key and a `null` key differently. A typical case is a partial update: a missing key means "do not change this field", and `null` means "clear this field". The dream_json encoders always write the key, so for these APIs you build the list of fields yourself, and drop the ones that are `None`:
 
-### Leave out the fields that are None <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_getting_started_leave_out.gleam#L6-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Leave out the fields that are None <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_leave_out.gleam#L6-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import gleam/json.{type Json}
-import gleam/list
-import gleam/option.{type Option}
+import gleam/json.{type Json, int, object, string, to_string}
+import gleam/list.{filter_map}
+import gleam/option.{type Option, to_result}
 import gleam/result
 
 pub fn object_without_nones(fields: List(#(String, Option(Json)))) -> Json {
   fields
-  |> list.filter_map(present_field)
-  |> json.object()
-}
-
-fn present_field(
-  field: #(String, Option(Json)),
-) -> Result(#(String, Json), Nil) {
-  let #(name, value) = field
-  option.to_result(value, Nil)
-  |> result.map(fn(encoded) { #(name, encoded) })
+  |> filter_map(present_field)
+  |> object()
 }
 
 pub fn profile_update_json(
@@ -220,10 +214,18 @@ pub fn profile_update_json(
   age: Option(Int),
 ) -> String {
   object_without_nones([
-    #("nickname", option.map(nickname, json.string)),
-    #("age", option.map(age, json.int)),
+    #("nickname", option.map(nickname, string)),
+    #("age", option.map(age, int)),
   ])
-  |> json.to_string()
+  |> to_string()
+}
+
+fn present_field(
+  field: #(String, Option(Json)),
+) -> Result(#(String, Json), Nil) {
+  let #(name, value) = field
+  to_result(value, Nil)
+  |> result.map(fn(encoded) { #(name, encoded) })
 }
 ```
 
@@ -258,7 +260,7 @@ An encoder is a pure function, so its test needs no server: build a record, enco
 
 These tests use [dream_test](https://hexdocs.pm/dream_test). Add it as a dev dependency, with the same version range that this package tests with:
 
-### Add dream_test <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/gleam.toml#L22-L23"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Add dream_test <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/gleam.toml#L22-L23"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```toml
 [dev-dependencies]
@@ -267,15 +269,15 @@ dream_test = ">= 3.0.0 and < 4.0.0"
 
 Here is a test module for `account_to_json` from Step 2. It checks one account with every field, and one with every optional field missing:
 
-### Test account_to_json <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_getting_started_testing.gleam#L6-L74"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Test account_to_json <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_testing.gleam#L6-L74"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
-import gleam/json
+import gleam/json.{to_string}
 import gleam/option.{None, Some}
-import gleam/time/timestamp
+import gleam/time/timestamp.{from_unix_seconds}
 import snippets/guide_getting_started_account.{Account, account_to_json}
 
 pub fn tests() -> TestSuite {
@@ -291,12 +293,12 @@ pub fn tests() -> TestSuite {
           rating: Some(4.5),
           newsletter: Some(True),
           tags: Some(["admin"]),
-          created_at: timestamp.from_unix_seconds(1_700_000_000),
-          last_login_at: Some(timestamp.from_unix_seconds(1_700_086_400)),
+          created_at: from_unix_seconds(1_700_000_000),
+          last_login_at: Some(from_unix_seconds(1_700_086_400)),
         )
 
       // Act
-      let body = account_to_json(account) |> json.to_string()
+      let body = account_to_json(account) |> to_string()
 
       // Assert
       body
@@ -320,12 +322,12 @@ pub fn tests() -> TestSuite {
           rating: None,
           newsletter: None,
           tags: None,
-          created_at: timestamp.from_unix_seconds(1_700_003_600),
+          created_at: from_unix_seconds(1_700_003_600),
           last_login_at: None,
         )
 
       // Act
-      let body = account_to_json(account) |> json.to_string()
+      let body = account_to_json(account) |> to_string()
 
       // Assert
       body

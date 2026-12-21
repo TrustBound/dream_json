@@ -7,7 +7,9 @@ import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
 import gleam/option.{None, Some}
-import gleam/time/timestamp
+import gleam/time/timestamp.{
+  from_unix_seconds, from_unix_seconds_and_nanoseconds,
+}
 import snippets/guide_timestamps_meeting.{Meeting, meeting_to_json, read_meeting}
 
 pub fn tests() -> TestSuite {
@@ -17,11 +19,8 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds_and_nanoseconds(
-            1_700_000_000,
-            5,
-          ),
-          ends_at: Some(timestamp.from_unix_seconds(-1)),
+          starts_at: from_unix_seconds_and_nanoseconds(1_700_000_000, 5),
+          ends_at: Some(from_unix_seconds(-1)),
         )
 
       // Act
@@ -38,7 +37,7 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
+          starts_at: from_unix_seconds(1_700_000_000),
           ends_at: None,
         )
 

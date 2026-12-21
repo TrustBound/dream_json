@@ -2,19 +2,24 @@
 //// (docs/guides/timestamps.md). Each test asserts the exact value or
 //// output that the guide shows.
 
-import dream_json/json_encoders as encoders
+import dream_json/json_encoders.{timestamp_to_string}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
-import gleam/dynamic/decode
-import gleam/json
-import gleam/list
+import gleam/dynamic/decode.{DecodeError, field, optional, success}
+import gleam/json.{UnableToDecode, parse}
+import gleam/list.{append, map}
 import gleam/option.{None, Some}
 import gleam/order
-import gleam/string
-import gleam/time/timestamp
-import output_file
-import snippets/guide_timestamps_meeting.{type Meeting, Meeting}
+import gleam/string.{compare, concat, inspect, pad_end, trim_end}
+import gleam/time/timestamp.{
+  from_unix_seconds, from_unix_seconds_and_nanoseconds, parse_rfc3339,
+  to_unix_seconds_and_nanoseconds,
+}
+import output_file.{read}
+import snippets/guide_timestamps_meeting.{
+  type Meeting, Meeting, meeting_to_json, read_meeting, timestamp_decoder,
+}
 
 pub fn tests() -> TestSuite {
   describe("timestamps guide", [
@@ -23,17 +28,17 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
+          starts_at: from_unix_seconds(1_700_000_000),
           ends_at: None,
         )
 
       // Act
-      let shown = guide_timestamps_meeting.meeting_to_json(meeting) <> "\n"
+      let shown = meeting_to_json(meeting) <> "\n"
 
       // Assert
       shown
       |> should
-      |> be_equal(output_file.read("guide_timestamps_meeting_without_end"))
+      |> be_equal(read("guide_timestamps_meeting_without_end"))
       |> or_fail_with("Expected the meeting JSON")
     }),
     it("step 1: a fraction of a second keeps its significant digits", fn() {
@@ -41,30 +46,30 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
-          ends_at: Some(timestamp.from_unix_seconds_and_nanoseconds(
+          starts_at: from_unix_seconds(1_700_000_000),
+          ends_at: Some(from_unix_seconds_and_nanoseconds(
             1_700_001_800,
             250_000_000,
           )),
         )
 
       // Act
-      let shown = guide_timestamps_meeting.meeting_to_json(meeting) <> "\n"
+      let shown = meeting_to_json(meeting) <> "\n"
 
       // Assert
       shown
       |> should
-      |> be_equal(output_file.read("guide_timestamps_meeting_with_end"))
+      |> be_equal(read("guide_timestamps_meeting_with_end"))
       |> or_fail_with("Expected the end time with .25")
     }),
     it("step 3: read_meeting reads the JSON that meeting_to_json wrote", fn() {
       // Arrange
       let body =
-        output_file.read("guide_timestamps_meeting_with_end")
-        |> string.trim_end()
+        read("guide_timestamps_meeting_with_end")
+        |> trim_end()
 
       // Act
-      let result = guide_timestamps_meeting.read_meeting(body)
+      let result = read_meeting(body)
 
       // Assert
       result
@@ -72,8 +77,8 @@ pub fn tests() -> TestSuite {
       |> be_equal(
         Ok(Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
-          ends_at: Some(timestamp.from_unix_seconds_and_nanoseconds(
+          starts_at: from_unix_seconds(1_700_000_000),
+          ends_at: Some(from_unix_seconds_and_nanoseconds(
             1_700_001_800,
             250_000_000,
           )),
@@ -84,7 +89,7 @@ pub fn tests() -> TestSuite {
     it("step 3: read_meeting reads a missing end time as None", fn() {
       // Act
       let result =
-        guide_timestamps_meeting.read_meeting(
+        read_meeting(
           "{\"title\":\"Standup\",\"starts_at\":\"2023-11-14T22:13:20Z\"}",
         )
 
@@ -94,7 +99,7 @@ pub fn tests() -> TestSuite {
       |> be_equal(
         Ok(Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
+          starts_at: from_unix_seconds(1_700_000_000),
           ends_at: None,
         )),
       )
@@ -109,34 +114,32 @@ pub fn tests() -> TestSuite {
         "\"starts_at\":1700000000",
       ]
       let inputs =
-        list.append(list.map(start_fields, meeting_with_start_field), [
+        append(map(start_fields, meeting_with_start_field), [
           #("no \"starts_at\" key", "{\"title\":\"Standup\"}"),
           #("{\"title\":", "{\"title\":"),
         ])
 
       // Act
-      let shown = list.map(inputs, read_meeting_line) |> string.concat()
+      let shown = map(inputs, read_meeting_line) |> concat()
 
       // Assert
       shown
       |> should
-      |> be_equal(output_file.read("guide_timestamps_read_meeting"))
+      |> be_equal(read("guide_timestamps_read_meeting"))
       |> or_fail_with("Expected the output file of Step 4")
     }),
     it("pitfall: rounding down to milliseconds drops the last six digits", fn() {
       // Arrange
-      let time =
-        timestamp.from_unix_seconds_and_nanoseconds(1_700_000_000, 123_456_789)
-      let #(seconds, nanoseconds) =
-        timestamp.to_unix_seconds_and_nanoseconds(time)
+      let time = from_unix_seconds_and_nanoseconds(1_700_000_000, 123_456_789)
+      let #(seconds, nanoseconds) = to_unix_seconds_and_nanoseconds(time)
 
       // Act
       let written =
-        timestamp.from_unix_seconds_and_nanoseconds(
+        from_unix_seconds_and_nanoseconds(
           seconds,
           nanoseconds / 1_000_000 * 1_000_000,
         )
-        |> encoders.timestamp_to_string()
+        |> timestamp_to_string()
 
       // Assert
       written
@@ -146,8 +149,7 @@ pub fn tests() -> TestSuite {
     }),
     it("pitfall: a whole second sorts after a later time with a fraction", fn() {
       // Act
-      let order =
-        string.compare("2023-11-14T22:13:20Z", "2023-11-14T22:13:20.5Z")
+      let order = compare("2023-11-14T22:13:20Z", "2023-11-14T22:13:20.5Z")
 
       // Assert
       order
@@ -158,23 +160,20 @@ pub fn tests() -> TestSuite {
     it("pitfall: decode.optional alone refuses a missing key", fn() {
       // Arrange
       let decoder = {
-        use ends_at <- decode.field(
-          "ends_at",
-          decode.optional(guide_timestamps_meeting.timestamp_decoder()),
-        )
-        decode.success(ends_at)
+        use ends_at <- field("ends_at", optional(timestamp_decoder()))
+        success(ends_at)
       }
 
       // Act
-      let result = json.parse("{}", decoder)
+      let result = parse("{}", decoder)
 
       // Assert
       result
       |> should
       |> be_equal(
         Error(
-          json.UnableToDecode([
-            decode.DecodeError("Field", "Nothing", ["ends_at"]),
+          UnableToDecode([
+            DecodeError("Field", "Nothing", ["ends_at"]),
           ]),
         ),
       )
@@ -182,10 +181,7 @@ pub fn tests() -> TestSuite {
     }),
     it("limit: a year after 9999 gives five year digits", fn() {
       // Act
-      let written =
-        encoders.timestamp_to_string(timestamp.from_unix_seconds(
-          253_402_300_800,
-        ))
+      let written = timestamp_to_string(from_unix_seconds(253_402_300_800))
 
       // Assert
       written
@@ -195,7 +191,7 @@ pub fn tests() -> TestSuite {
     }),
     it("limit: parse_rfc3339 refuses a five digit year", fn() {
       // Act
-      let parsed = timestamp.parse_rfc3339("10000-01-01T00:00:00Z")
+      let parsed = parse_rfc3339("10000-01-01T00:00:00Z")
 
       // Assert
       parsed
@@ -205,10 +201,7 @@ pub fn tests() -> TestSuite {
     }),
     it("limit: a year before 0 gives a broken string", fn() {
       // Act
-      let written =
-        encoders.timestamp_to_string(timestamp.from_unix_seconds(
-          -62_167_219_201,
-        ))
+      let written = timestamp_to_string(from_unix_seconds(-62_167_219_201))
 
       // Assert
       written
@@ -232,16 +225,15 @@ fn meeting_with_start_field(start_field: String) -> #(String, String) {
 /// table of Step 4.
 fn read_meeting_line(input: #(String, String)) -> String {
   let #(label, body) = input
-  string.pad_end(label, to: 42, with: " ")
+  pad_end(label, to: 42, with: " ")
   <> "-> "
-  <> describe_result(guide_timestamps_meeting.read_meeting(body))
+  <> describe_result(read_meeting(body))
   <> "\n"
 }
 
 fn describe_result(result: Result(Meeting, String)) -> String {
   case result {
-    Ok(meeting) ->
-      "Ok, starts_at is " <> encoders.timestamp_to_string(meeting.starts_at)
-    Error(message) -> "Error(" <> string.inspect(message) <> ")"
+    Ok(meeting) -> "Ok, starts_at is " <> timestamp_to_string(meeting.starts_at)
+    Error(message) -> "Error(" <> inspect(message) <> ")"
   }
 }

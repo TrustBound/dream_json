@@ -2,15 +2,15 @@
 ////
 //// Encodes a missing string as null and a present string as a JSON string.
 
-import dream_json/json_encoders as encoders
-import gleam/json
-import gleam/option
+import dream_json/json_encoders.{optional_string}
+import gleam/json.{object, string, to_string}
+import gleam/option.{None, Some}
 
 pub fn name_json() -> String {
-  json.object([
-    #("name", json.string("Alice")),
-    #("middle_name", encoders.optional_string(option.None)),
-    #("nickname", encoders.optional_string(option.Some("Al"))),
+  object([
+    #("name", string("Alice")),
+    #("middle_name", optional_string(None)),
+    #("nickname", optional_string(Some("Al"))),
   ])
-  |> json.to_string()
+  |> to_string()
 }

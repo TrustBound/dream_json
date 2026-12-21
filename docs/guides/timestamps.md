@@ -42,15 +42,15 @@ Each example is a complete module, or code that goes in the module of the step b
 
 `timestamp_to_string` turns a `Timestamp` into its RFC 3339 string. Use it when the time is always there:
 
-### Convert a timestamp to its RFC 3339 string <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_timestamp_to_string.gleam#L5-L11"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Convert a timestamp to its RFC 3339 string <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp_to_string.gleam#L5-L11"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_json/json_encoders as encoders
-import gleam/time/timestamp
+import dream_json/json_encoders.{timestamp_to_string}
+import gleam/time/timestamp.{from_unix_seconds}
 
 pub fn launch_time() -> String {
-  timestamp.from_unix_seconds(1_700_000_000)
-  |> encoders.timestamp_to_string()
+  from_unix_seconds(1_700_000_000)
+  |> timestamp_to_string()
 }
 ```
 
@@ -58,35 +58,37 @@ pub fn launch_time() -> String {
 
 Most records have both kinds of time: one that is always set, and one that can be missing. Here is a meeting with a start time and an optional end time. The module also holds the decoders of the next steps, so it imports what they need too:
 
-### Write a meeting with two timestamps <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_timestamps_meeting.gleam#L6-L26"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Write a meeting with two timestamps <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L6-L28"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-import dream_json/json_encoders as encoders
-import gleam/dynamic/decode.{type Decoder}
-import gleam/json
-import gleam/list
+import dream_json/json_encoders.{timestamp_to_string} as encoders
+import gleam/dynamic/decode.{
+  type Decoder, failure, field, optional, optional_field, success, then,
+}
+import gleam/json.{UnableToDecode, object, parse, to_string}
+import gleam/list.{map}
 import gleam/option.{type Option, None}
-import gleam/result
-import gleam/string
-import gleam/time/timestamp.{type Timestamp}
+import gleam/result.{map_error}
+import gleam/string.{join}
+import gleam/time/timestamp.{type Timestamp, parse_rfc3339, unix_epoch}
 
 pub type Meeting {
   Meeting(title: String, starts_at: Timestamp, ends_at: Option(Timestamp))
 }
 
 pub fn meeting_to_json(meeting: Meeting) -> String {
-  json.object([
+  object([
     #("title", json.string(meeting.title)),
-    #("starts_at", json.string(encoders.timestamp_to_string(meeting.starts_at))),
+    #("starts_at", json.string(timestamp_to_string(meeting.starts_at))),
     #("ends_at", encoders.timestamp(meeting.ends_at)),
   ])
-  |> json.to_string()
+  |> to_string()
 }
 ```
 
 The start time goes through `timestamp_to_string` and `json.string`. The end time goes through `encoders.timestamp`, which does the same for `Some` and writes `null` for `None`. For a meeting that starts at `1_700_000_000` seconds and has no end time, `meeting_to_json` returns:
 
-### A meeting with no end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/outputs/guide_timestamps_meeting_without_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A meeting with no end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_meeting_without_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"title":"Standup","starts_at":"2023-11-14T22:13:20Z","ends_at":null}
@@ -94,7 +96,7 @@ The start time goes through `timestamp_to_string` and `json.string`. The end tim
 
 With an end time of `1_700_001_800` seconds and 250,000,000 nanoseconds, it returns:
 
-### A meeting with an end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/outputs/guide_timestamps_meeting_with_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A meeting with an end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_meeting_with_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"title":"Standup","starts_at":"2023-11-14T22:13:20Z","ends_at":"2023-11-14T22:43:20.25Z"}
@@ -117,14 +119,14 @@ So the length of the string changes with the fraction. Do not cut the string at 
 
 To read the string back, decode it as a string, then parse it with `timestamp.parse_rfc3339` from `gleam_time`. This function goes in the same module as `meeting_to_json`:
 
-### Decode an RFC 3339 string into a Timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_timestamps_meeting.gleam#L28-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Decode an RFC 3339 string into a Timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L30-L36"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn timestamp_decoder() -> Decoder(Timestamp) {
-  use text <- decode.then(decode.string)
-  case timestamp.parse_rfc3339(text) {
-    Ok(time) -> decode.success(time)
-    Error(Nil) -> decode.failure(timestamp.unix_epoch, "Timestamp")
+  use text <- then(decode.string)
+  case parse_rfc3339(text) {
+    Ok(time) -> success(time)
+    Error(Nil) -> failure(unix_epoch, "Timestamp")
   }
 }
 ```
@@ -137,18 +139,14 @@ pub fn timestamp_decoder() -> Decoder(Timestamp) {
 
 Now use `timestamp_decoder` for both fields of the meeting:
 
-### Decode a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_timestamps_meeting.gleam#L36-L45"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Decode a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L38-L43"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn meeting_decoder() -> Decoder(Meeting) {
-  use title <- decode.field("title", decode.string)
-  use starts_at <- decode.field("starts_at", timestamp_decoder())
-  use ends_at <- decode.optional_field(
-    "ends_at",
-    None,
-    decode.optional(timestamp_decoder()),
-  )
-  decode.success(Meeting(title:, starts_at:, ends_at:))
+  use title <- field("title", decode.string)
+  use starts_at <- field("starts_at", timestamp_decoder())
+  use ends_at <- optional_field("ends_at", None, optional(timestamp_decoder()))
+  success(Meeting(title:, starts_at:, ends_at:))
 }
 ```
 
@@ -163,24 +161,23 @@ Parse a body with `json.parse(body, meeting_decoder())`. For the second output o
 
 When the JSON comes from outside your program, such as the body of a request, you need to say what is wrong with it. `json.parse` returns a `json.DecodeError`, which tells you the field, what the decoder expected and what it found. This code turns that into a message that you can send back with a `400` response:
 
-### Read a meeting and describe bad input <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_timestamps_meeting.gleam#L47-L66"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Read a meeting and describe bad input <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L45-L63"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn read_meeting(body: String) -> Result(Meeting, String) {
-  json.parse(body, meeting_decoder())
-  |> result.map_error(describe_error)
+  parse(body, meeting_decoder())
+  |> map_error(describe_error)
 }
 
 fn describe_error(error: json.DecodeError) -> String {
   case error {
-    json.UnableToDecode(errors) ->
-      list.map(errors, describe_field_error) |> string.join(", ")
+    UnableToDecode(errors) -> map(errors, describe_field_error) |> join(", ")
     _ -> "the body is not valid JSON"
   }
 }
 
 fn describe_field_error(error: decode.DecodeError) -> String {
-  string.join(error.path, ".")
+  join(error.path, ".")
   <> ": expected "
   <> error.expected
   <> ", found "
@@ -190,7 +187,7 @@ fn describe_field_error(error: decode.DecodeError) -> String {
 
 `read_meeting` returns `Ok(meeting)` for good input, and `Error(message)` for bad input. Here is what it returns for the input that you meet in real use:
 
-### What read_meeting returns <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/outputs/guide_timestamps_read_meeting.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### What read_meeting returns <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_read_meeting.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 "starts_at":"2023-11-14T23:13:20+01:00"   -> Ok, starts_at is 2023-11-14T22:13:20Z
@@ -231,14 +228,16 @@ The strongest test for a pair of encoder and decoder is a round trip: encode a v
 
 These tests use [dream_test](https://hexdocs.pm/dream_test), added as the [getting started guide](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md#test-your-encoder) shows. Here is a test module for the meeting code:
 
-### Test the round trip of a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/guide_timestamps_testing.gleam#L6-L68"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Test the round trip of a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_testing.gleam#L6-L67"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
 import gleam/option.{None, Some}
-import gleam/time/timestamp
+import gleam/time/timestamp.{
+  from_unix_seconds, from_unix_seconds_and_nanoseconds,
+}
 import snippets/guide_timestamps_meeting.{Meeting, meeting_to_json, read_meeting}
 
 pub fn tests() -> TestSuite {
@@ -248,11 +247,8 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds_and_nanoseconds(
-            1_700_000_000,
-            5,
-          ),
-          ends_at: Some(timestamp.from_unix_seconds(-1)),
+          starts_at: from_unix_seconds_and_nanoseconds(1_700_000_000, 5),
+          ends_at: Some(from_unix_seconds(-1)),
         )
 
       // Act
@@ -269,7 +265,7 @@ pub fn tests() -> TestSuite {
       let meeting =
         Meeting(
           title: "Standup",
-          starts_at: timestamp.from_unix_seconds(1_700_000_000),
+          starts_at: from_unix_seconds(1_700_000_000),
           ends_at: None,
         )
 

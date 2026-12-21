@@ -4,7 +4,7 @@ import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, group, it}
 import gleam/option.{None, Some}
-import snippets/architecture_json.{Profile}
+import snippets/architecture_json.{Profile, profile_to_json}
 
 pub fn tests() -> TestSuite {
   describe("architecture snippets", [
@@ -14,7 +14,7 @@ pub fn tests() -> TestSuite {
         let profile = Profile(email: Some("user@example.com"), age: None)
 
         // Act
-        let result = architecture_json.profile_to_json(profile)
+        let result = profile_to_json(profile)
 
         // Assert
         result
@@ -27,7 +27,7 @@ pub fn tests() -> TestSuite {
         let profile = Profile(email: None, age: Some(36))
 
         // Act
-        let result = architecture_json.profile_to_json(profile)
+        let result = profile_to_json(profile)
 
         // Assert
         result
