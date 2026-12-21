@@ -2,15 +2,15 @@
 ////
 //// Encodes a missing integer as null and a present integer as a JSON number.
 
-import dream_json/json_encoders as encoders
-import gleam/json
-import gleam/option
+import dream_json/json_encoders.{optional_int}
+import gleam/json.{int, object, to_string}
+import gleam/option.{None, Some}
 
 pub fn account_json() -> String {
-  json.object([
-    #("user_id", json.int(123)),
-    #("parent_id", encoders.optional_int(option.None)),
-    #("age", encoders.optional_int(option.Some(30))),
+  object([
+    #("user_id", int(123)),
+    #("parent_id", optional_int(None)),
+    #("age", optional_int(Some(30))),
   ])
-  |> json.to_string()
+  |> to_string()
 }

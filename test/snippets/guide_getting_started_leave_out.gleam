@@ -3,23 +3,15 @@
 //// Builds a JSON object that leaves out each field that is None, for an API
 //// that reads a missing key and a null key differently.
 
-import gleam/json.{type Json}
-import gleam/list
-import gleam/option.{type Option}
+import gleam/json.{type Json, int, object, string, to_string}
+import gleam/list.{filter_map}
+import gleam/option.{type Option, to_result}
 import gleam/result
 
 pub fn object_without_nones(fields: List(#(String, Option(Json)))) -> Json {
   fields
-  |> list.filter_map(present_field)
-  |> json.object()
-}
-
-fn present_field(
-  field: #(String, Option(Json)),
-) -> Result(#(String, Json), Nil) {
-  let #(name, value) = field
-  option.to_result(value, Nil)
-  |> result.map(fn(encoded) { #(name, encoded) })
+  |> filter_map(present_field)
+  |> object()
 }
 
 pub fn profile_update_json(
@@ -27,8 +19,16 @@ pub fn profile_update_json(
   age: Option(Int),
 ) -> String {
   object_without_nones([
-    #("nickname", option.map(nickname, json.string)),
-    #("age", option.map(age, json.int)),
+    #("nickname", option.map(nickname, string)),
+    #("age", option.map(age, int)),
   ])
-  |> json.to_string()
+  |> to_string()
+}
+
+fn present_field(
+  field: #(String, Option(Json)),
+) -> Result(#(String, Json), Nil) {
+  let #(name, value) = field
+  to_result(value, Nil)
+  |> result.map(fn(encoded) { #(name, encoded) })
 }

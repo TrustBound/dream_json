@@ -1,5 +1,5 @@
 name = "dream_json"
-version = "2.0.0"
+version = "2.0.1"
 description = "Optional values and timestamps to JSON for Gleam. Missing means null."
 licences = ["MIT"]
 repository = { type = "github", user = "TrustBound", repo = "dream_json" }
@@ -22,6 +22,8 @@ gleam_time = ">= 1.5.0 and < 2.0.0"
 [dev-dependencies]
 dream_test = ">= 3.0.0 and < 4.0.0"
 dream_snippets = ">= 1.0.0 and < 2.0.0"
+dream_quality = "1.0.0"
+dream_standards = "1.0.0"
 
 [tools.dream_snippets]
 # Changelog sections and release notes before this version are history. They are not checked.

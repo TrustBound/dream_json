@@ -7,23 +7,23 @@
 ////
 //// ## Quick Start
 ////
-//// ### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+//// ### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ////
 //// ```gleam
-//// import dream_json/json_encoders as encoders
-//// import gleam/json
-//// import gleam/option
+//// import dream_json/json_encoders.{optional_int, optional_string} as encoders
+//// import gleam/json.{object, string, to_string}
+//// import gleam/option.{None, Some}
 //// import gleam/time/timestamp.{type Timestamp}
 ////
 //// pub fn user_json(created_at: Timestamp) -> String {
-////   json.object([
-////     #("name", json.string("Alice")),
-////     #("email", encoders.optional_string(option.Some("alice@example.com"))),
+////   object([
+////     #("name", string("Alice")),
+////     #("email", optional_string(Some("alice@example.com"))),
 ////     // Encodes as null
-////     #("age", encoders.optional_int(option.None)),
-////     #("created_at", encoders.timestamp(option.Some(created_at))),
+////     #("age", optional_int(None)),
+////     #("created_at", encoders.timestamp(Some(created_at))),
 ////   ])
-////   |> json.to_string()
+////   |> to_string()
 //// }
 //// ```
 ////
@@ -38,9 +38,9 @@
 //// `null`. The string is the RFC 3339 form in UTC that `timestamp_to_string`
 //// returns, for example `"2023-11-14T22:13:20Z"`.
 
-import gleam/json
-import gleam/option
-import gleam/time/calendar
+import gleam/json.{type Json, bool, float, int, null, string}
+import gleam/option.{type Option, None, Some}
+import gleam/time/calendar.{utc_offset}
 import gleam/time/timestamp
 
 /// Encodes an optional string as JSON.
@@ -58,30 +58,30 @@ import gleam/time/timestamp
 ///
 /// ## Example
 ///
-/// ### Encode optional names <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_optional_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional names <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_json/json_encoders as encoders
-/// import gleam/json
-/// import gleam/option
+/// import dream_json/json_encoders.{optional_string}
+/// import gleam/json.{object, string, to_string}
+/// import gleam/option.{None, Some}
 ///
 /// pub fn name_json() -> String {
-///   json.object([
-///     #("name", json.string("Alice")),
-///     #("middle_name", encoders.optional_string(option.None)),
-///     #("nickname", encoders.optional_string(option.Some("Al"))),
+///   object([
+///     #("name", string("Alice")),
+///     #("middle_name", optional_string(None)),
+///     #("nickname", optional_string(Some("Al"))),
 ///   ])
-///   |> json.to_string()
+///   |> to_string()
 /// }
 /// ```
 ///
 /// ## See Also
 ///
 /// - `optional_int`, `optional_float` and `optional_bool` for other types.
-pub fn optional_string(value: option.Option(String)) -> json.Json {
+pub fn optional_string(value: Option(String)) -> Json {
   case value {
-    option.Some(text) -> json.string(text)
-    option.None -> json.null()
+    Some(text) -> string(text)
+    None -> null()
   }
 }
 
@@ -100,30 +100,30 @@ pub fn optional_string(value: option.Option(String)) -> json.Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional IDs <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_optional_int.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional IDs <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_int.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_json/json_encoders as encoders
-/// import gleam/json
-/// import gleam/option
+/// import dream_json/json_encoders.{optional_int}
+/// import gleam/json.{int, object, to_string}
+/// import gleam/option.{None, Some}
 ///
 /// pub fn account_json() -> String {
-///   json.object([
-///     #("user_id", json.int(123)),
-///     #("parent_id", encoders.optional_int(option.None)),
-///     #("age", encoders.optional_int(option.Some(30))),
+///   object([
+///     #("user_id", int(123)),
+///     #("parent_id", optional_int(None)),
+///     #("age", optional_int(Some(30))),
 ///   ])
-///   |> json.to_string()
+///   |> to_string()
 /// }
 /// ```
 ///
 /// ## See Also
 ///
 /// - `optional_float` for a number with a fraction.
-pub fn optional_int(value: option.Option(Int)) -> json.Json {
+pub fn optional_int(value: Option(Int)) -> Json {
   case value {
-    option.Some(num) -> json.int(num)
-    option.None -> json.null()
+    Some(num) -> int(num)
+    None -> null()
   }
 }
 
@@ -143,30 +143,30 @@ pub fn optional_int(value: option.Option(Int)) -> json.Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional times <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_timestamp.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional times <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders as encoders
-/// import gleam/json
-/// import gleam/option
+/// import gleam/json.{object, to_string}
+/// import gleam/option.{None, Some}
 /// import gleam/time/timestamp.{type Timestamp}
 ///
 /// pub fn record_json(created_at: Timestamp) -> String {
-///   json.object([
-///     #("created_at", encoders.timestamp(option.Some(created_at))),
-///     #("deleted_at", encoders.timestamp(option.None)),
+///   object([
+///     #("created_at", encoders.timestamp(Some(created_at))),
+///     #("deleted_at", encoders.timestamp(None)),
 ///   ])
-///   |> json.to_string()
+///   |> to_string()
 /// }
 /// ```
 ///
 /// ## See Also
 ///
 /// - `timestamp_to_string` for the RFC 3339 string of a timestamp.
-pub fn timestamp(ts: option.Option(timestamp.Timestamp)) -> json.Json {
+pub fn timestamp(ts: Option(timestamp.Timestamp)) -> Json {
   case ts {
-    option.Some(t) -> json.string(timestamp_to_string(t))
-    option.None -> json.null()
+    Some(t) -> string(timestamp_to_string(t))
+    None -> null()
   }
 }
 
@@ -194,15 +194,15 @@ pub fn timestamp(ts: option.Option(timestamp.Timestamp)) -> json.Json {
 ///
 /// ## Example
 ///
-/// ### Convert a timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_timestamp_to_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Convert a timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp_to_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_json/json_encoders as encoders
-/// import gleam/time/timestamp
+/// import dream_json/json_encoders.{timestamp_to_string}
+/// import gleam/time/timestamp.{from_unix_seconds}
 ///
 /// pub fn launch_time() -> String {
-///   timestamp.from_unix_seconds(1_700_000_000)
-///   |> encoders.timestamp_to_string()
+///   from_unix_seconds(1_700_000_000)
+///   |> timestamp_to_string()
 /// }
 /// ```
 ///
@@ -210,7 +210,7 @@ pub fn timestamp(ts: option.Option(timestamp.Timestamp)) -> json.Json {
 ///
 /// - `timestamp` to encode an optional timestamp as JSON.
 pub fn timestamp_to_string(ts: timestamp.Timestamp) -> String {
-  timestamp.to_rfc3339(ts, calendar.utc_offset)
+  timestamp.to_rfc3339(ts, utc_offset)
 }
 
 /// Encodes an optional float as JSON.
@@ -228,35 +228,35 @@ pub fn timestamp_to_string(ts: timestamp.Timestamp) -> String {
 ///
 /// ## Example
 ///
-/// ### Encode optional prices <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_optional_float.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional prices <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_float.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_json/json_encoders as encoders
-/// import gleam/json
-/// import gleam/option
+/// import dream_json/json_encoders.{optional_float}
+/// import gleam/json.{object, to_string}
+/// import gleam/option.{None, Some}
 ///
 /// pub fn price_json() -> String {
-///   json.object([
-///     #("price", encoders.optional_float(option.Some(19.99))),
-///     #("discount", encoders.optional_float(option.None)),
+///   object([
+///     #("price", optional_float(Some(19.99))),
+///     #("discount", optional_float(None)),
 ///   ])
-///   |> json.to_string()
+///   |> to_string()
 /// }
 /// ```
 ///
 /// ## See Also
 ///
 /// - `optional_int` for a whole number.
-pub fn optional_float(value: option.Option(Float)) -> json.Json {
+pub fn optional_float(value: Option(Float)) -> Json {
   case value {
-    option.Some(num) -> json.float(num)
-    option.None -> json.null()
+    Some(num) -> float(num)
+    None -> null()
   }
 }
 
 /// Encodes an optional boolean as JSON.
 ///
-/// Returns a JSON boolean for `Some(val)` and `null` for `None`. Use it for an
+/// Returns a JSON boolean for `Some(flag)` and `null` for `None`. Use it for an
 /// optional flag or setting.
 ///
 /// ## Parameters
@@ -269,28 +269,28 @@ pub fn optional_float(value: option.Option(Float)) -> json.Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional flags <a href="https://github.com/TrustBound/dream_json/blob/2.0.0/test/snippets/doc_optional_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional flags <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
-/// import dream_json/json_encoders as encoders
-/// import gleam/json
-/// import gleam/option
+/// import dream_json/json_encoders.{optional_bool}
+/// import gleam/json.{object, to_string}
+/// import gleam/option.{None, Some}
 ///
 /// pub fn flags_json() -> String {
-///   json.object([
-///     #("is_active", encoders.optional_bool(option.Some(True))),
-///     #("is_verified", encoders.optional_bool(option.None)),
+///   object([
+///     #("is_active", optional_bool(Some(True))),
+///     #("is_verified", optional_bool(None)),
 ///   ])
-///   |> json.to_string()
+///   |> to_string()
 /// }
 /// ```
 ///
 /// ## See Also
 ///
 /// - `optional_string` and `optional_int` for other types.
-pub fn optional_bool(value: option.Option(Bool)) -> json.Json {
+pub fn optional_bool(value: Option(Bool)) -> Json {
   case value {
-    option.Some(val) -> json.bool(val)
-    option.None -> json.null()
+    Some(flag) -> bool(flag)
+    None -> null()
   }
 }

@@ -3,20 +3,20 @@
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, group, it}
-import gleam/time/timestamp
-import snippets/doc_optional_bool
-import snippets/doc_optional_float
-import snippets/doc_optional_int
-import snippets/doc_optional_string
-import snippets/doc_timestamp
-import snippets/doc_timestamp_to_string
+import gleam/time/timestamp.{from_unix_seconds}
+import snippets/doc_optional_bool.{flags_json}
+import snippets/doc_optional_float.{price_json}
+import snippets/doc_optional_int.{account_json}
+import snippets/doc_optional_string.{name_json}
+import snippets/doc_timestamp.{record_json}
+import snippets/doc_timestamp_to_string.{launch_time}
 
 pub fn tests() -> TestSuite {
   describe("doc comment snippets", [
     group("doc_optional_string.name_json", [
       it("encodes the name, a null middle name and the nickname", fn() {
         // Act
-        let result = doc_optional_string.name_json()
+        let result = name_json()
 
         // Assert
         result
@@ -30,7 +30,7 @@ pub fn tests() -> TestSuite {
     group("doc_optional_int.account_json", [
       it("encodes the user id, a null parent id and the age", fn() {
         // Act
-        let result = doc_optional_int.account_json()
+        let result = account_json()
 
         // Assert
         result
@@ -42,7 +42,7 @@ pub fn tests() -> TestSuite {
     group("doc_optional_float.price_json", [
       it("encodes the price and a null discount", fn() {
         // Act
-        let result = doc_optional_float.price_json()
+        let result = price_json()
 
         // Assert
         result
@@ -54,7 +54,7 @@ pub fn tests() -> TestSuite {
     group("doc_optional_bool.flags_json", [
       it("encodes true and a null verified flag", fn() {
         // Act
-        let result = doc_optional_bool.flags_json()
+        let result = flags_json()
 
         // Assert
         result
@@ -66,10 +66,10 @@ pub fn tests() -> TestSuite {
     group("doc_timestamp.record_json", [
       it("encodes the creation time and a null deletion time", fn() {
         // Arrange
-        let created_at = timestamp.from_unix_seconds(1_700_000_000)
+        let created_at = from_unix_seconds(1_700_000_000)
 
         // Act
-        let result = doc_timestamp.record_json(created_at)
+        let result = record_json(created_at)
 
         // Assert
         result
@@ -83,7 +83,7 @@ pub fn tests() -> TestSuite {
     group("doc_timestamp_to_string.launch_time", [
       it("returns the RFC 3339 string of the timestamp", fn() {
         // Act
-        let result = doc_timestamp_to_string.launch_time()
+        let result = launch_time()
 
         // Assert
         result

@@ -1,6 +1,6 @@
 # dream_json Makefile
 
-.PHONY: test build format check check-snippets docs clean
+.PHONY: test build format check check-snippets check-standards docs clean
 
 # Run the tests with line coverage (fails below 100%)
 test:
@@ -8,19 +8,25 @@ test:
 
 # Build the package
 build:
-	@gleam build
+	@gleam build --warnings-as-errors
 
 # Format code
 format:
-	@gleam format src test
+	@gleam format src test dev
 
 # Format check, build, tests, docs build and snippet check (what CI runs)
 check:
-	@gleam format --check src test
-	@gleam build
+	@gleam format --check src test dev
+	@gleam build --warnings-as-errors
 	@gleam test
 	@gleam docs build
+	@test -d build/dev/docs/dream_json
+	@! grep -r -l --include='*.html' '@internal' build/dev/docs/dream_json
 	@gleam run -m dream_snippets
+	@$(MAKE) check-standards
+
+check-standards:
+	@gleam run -m our_standards -- check --all --exceptions $(if $(BASE),--base=$(BASE))
 
 # Check that each code block in the docs matches a tested snippet
 check-snippets:

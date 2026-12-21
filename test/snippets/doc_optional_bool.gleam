@@ -2,14 +2,14 @@
 ////
 //// Encodes a missing boolean as null and a present boolean as a JSON boolean.
 
-import dream_json/json_encoders as encoders
-import gleam/json
-import gleam/option
+import dream_json/json_encoders.{optional_bool}
+import gleam/json.{object, to_string}
+import gleam/option.{None, Some}
 
 pub fn flags_json() -> String {
-  json.object([
-    #("is_active", encoders.optional_bool(option.Some(True))),
-    #("is_verified", encoders.optional_bool(option.None)),
+  object([
+    #("is_active", optional_bool(Some(True))),
+    #("is_verified", optional_bool(None)),
   ])
-  |> json.to_string()
+  |> to_string()
 }

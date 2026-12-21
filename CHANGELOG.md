@@ -5,6 +5,13 @@ All notable changes to `dream_json` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - Unreleased
+
+### Changed
+
+- The guides now use the same imports as the tested examples. The six encoders keep their signatures and output.
+- The development checks run Dream Standards and verify the pull request checklist.
+
 ## [2.0.0] - 2026-11-24
 
 ### Changed (breaking)

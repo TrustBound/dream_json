@@ -6,9 +6,9 @@
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
-import gleam/json
+import gleam/json.{to_string}
 import gleam/option.{None, Some}
-import gleam/time/timestamp
+import gleam/time/timestamp.{from_unix_seconds}
 import snippets/guide_getting_started_account.{Account, account_to_json}
 
 pub fn tests() -> TestSuite {
@@ -24,12 +24,12 @@ pub fn tests() -> TestSuite {
           rating: Some(4.5),
           newsletter: Some(True),
           tags: Some(["admin"]),
-          created_at: timestamp.from_unix_seconds(1_700_000_000),
-          last_login_at: Some(timestamp.from_unix_seconds(1_700_086_400)),
+          created_at: from_unix_seconds(1_700_000_000),
+          last_login_at: Some(from_unix_seconds(1_700_086_400)),
         )
 
       // Act
-      let body = account_to_json(account) |> json.to_string()
+      let body = account_to_json(account) |> to_string()
 
       // Assert
       body
@@ -53,12 +53,12 @@ pub fn tests() -> TestSuite {
           rating: None,
           newsletter: None,
           tags: None,
-          created_at: timestamp.from_unix_seconds(1_700_003_600),
+          created_at: from_unix_seconds(1_700_003_600),
           last_login_at: None,
         )
 
       // Act
-      let body = account_to_json(account) |> json.to_string()
+      let body = account_to_json(account) |> to_string()
 
       // Assert
       body

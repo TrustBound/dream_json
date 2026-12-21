@@ -2,37 +2,36 @@
 //// (docs/guides/getting-started.md). Each test asserts the exact value or
 //// output that the guide shows.
 
-import dream_json/json_encoders as encoders
+import dream_json/json_encoders.{optional_float, optional_int, optional_string}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
-import gleam/dynamic/decode
-import gleam/int
-import gleam/json
+import gleam/dynamic/decode.{DecodeError, field, float, map, one_of, success}
+import gleam/int.{to_float}
+import gleam/json.{UnableToDecode, nullable, object, parse, string, to_string}
 import gleam/option.{None, Some}
-import output_file
-import snippets/guide_getting_started_account
-import snippets/guide_getting_started_leave_out
+import output_file.{read}
+import snippets/guide_getting_started_account.{accounts_body, example_accounts}
+import snippets/guide_getting_started_leave_out.{profile_update_json}
 
 pub fn tests() -> TestSuite {
   describe("getting started guide", [
     it("step 3: accounts_body writes both example accounts", fn() {
       // Arrange
-      let accounts = guide_getting_started_account.example_accounts()
+      let accounts = example_accounts()
 
       // Act
-      let shown = guide_getting_started_account.accounts_body(accounts) <> "\n"
+      let shown = accounts_body(accounts) <> "\n"
 
       // Assert
       shown
       |> should
-      |> be_equal(output_file.read("guide_getting_started_accounts_body"))
+      |> be_equal(read("guide_getting_started_accounts_body"))
       |> or_fail_with("Expected the response body of both accounts")
     }),
     it("step 4: profile_update_json leaves out a missing age", fn() {
       // Act
-      let body =
-        guide_getting_started_leave_out.profile_update_json(Some("Al"), None)
+      let body = profile_update_json(Some("Al"), None)
 
       // Assert
       body
@@ -42,7 +41,7 @@ pub fn tests() -> TestSuite {
     }),
     it("step 4: profile_update_json writes an empty object for no fields", fn() {
       // Act
-      let body = guide_getting_started_leave_out.profile_update_json(None, None)
+      let body = profile_update_json(None, None)
 
       // Assert
       body
@@ -52,7 +51,7 @@ pub fn tests() -> TestSuite {
     }),
     it("pitfall: a whole float is written with a fraction", fn() {
       // Act
-      let written = encoders.optional_float(Some(30.0)) |> json.to_string()
+      let written = optional_float(Some(30.0)) |> to_string()
 
       // Assert
       written
@@ -63,35 +62,33 @@ pub fn tests() -> TestSuite {
     it("pitfall: decode.float refuses a JSON number with no fraction", fn() {
       // Arrange
       let decoder = {
-        use price <- decode.field("price", decode.float)
-        decode.success(price)
+        use price <- field("price", float)
+        success(price)
       }
 
       // Act
-      let result = json.parse("{\"price\":30}", decoder)
+      let result = parse("{\"price\":30}", decoder)
 
       // Assert
       result
       |> should
       |> be_equal(
-        Error(
-          json.UnableToDecode([decode.DecodeError("Float", "Int", ["price"])]),
-        ),
+        Error(UnableToDecode([DecodeError("Float", "Int", ["price"])])),
       )
       |> or_fail_with("Expected decode.float to refuse 30")
     }),
     it("pitfall: one_of reads a JSON number with no fraction as a float", fn() {
       // Arrange
       let decoder = {
-        use price <- decode.field(
+        use price <- field(
           "price",
-          decode.one_of(decode.float, [decode.int |> decode.map(int.to_float)]),
+          one_of(float, [decode.int |> map(to_float)]),
         )
-        decode.success(price)
+        success(price)
       }
 
       // Act
-      let result = json.parse("{\"price\":30}", decoder)
+      let result = parse("{\"price\":30}", decoder)
 
       // Assert
       result
@@ -101,8 +98,7 @@ pub fn tests() -> TestSuite {
     }),
     it("pitfall: an integer above 2^53 is written with every digit", fn() {
       // Act
-      let written =
-        encoders.optional_int(Some(9_007_199_254_740_993)) |> json.to_string()
+      let written = optional_int(Some(9_007_199_254_740_993)) |> to_string()
 
       // Assert
       written
@@ -112,12 +108,10 @@ pub fn tests() -> TestSuite {
     }),
     it("pitfall: json.string of an encoded object writes a string", fn() {
       // Arrange
-      let encoded =
-        json.object([#("age", encoders.optional_int(None))]) |> json.to_string()
+      let encoded = object([#("age", optional_int(None))]) |> to_string()
 
       // Act
-      let written =
-        json.object([#("user", json.string(encoded))]) |> json.to_string()
+      let written = object([#("user", string(encoded))]) |> to_string()
 
       // Assert
       written
@@ -127,12 +121,12 @@ pub fn tests() -> TestSuite {
     }),
     it("pitfall: json.nullable with json.string matches optional_string", fn() {
       // Act
-      let written = json.nullable(Some("Al"), json.string) |> json.to_string()
+      let written = nullable(Some("Al"), string) |> to_string()
 
       // Assert
       written
       |> should
-      |> be_equal(encoders.optional_string(Some("Al")) |> json.to_string())
+      |> be_equal(optional_string(Some("Al")) |> to_string())
       |> or_fail_with("Expected the same JSON")
     }),
   ])

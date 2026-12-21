@@ -1,14 +1,19 @@
 //// Tests for dream_json/json_encoders.
 
-import dream_json/json_encoders
+import dream_json/json_encoders.{
+  optional_bool, optional_float, optional_int, optional_string,
+  timestamp_to_string,
+}
 import dream_test/matchers.{be_equal, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, group, it}
-import gleam/json
+import gleam/json.{to_string}
 import gleam/option.{None, Some}
-import gleam/string
-import gleam/time/timestamp
-import output_file
+import gleam/string.{inspect}
+import gleam/time/timestamp.{
+  from_unix_seconds, from_unix_seconds_and_nanoseconds,
+}
+import output_file.{read}
 
 pub fn tests() -> TestSuite {
   describe("dream_json/json_encoders", [
@@ -18,7 +23,7 @@ pub fn tests() -> TestSuite {
         let value = Some("Al")
 
         // Act
-        let result = json_encoders.optional_string(value) |> json.to_string()
+        let result = optional_string(value) |> to_string()
 
         // Assert
         result
@@ -31,7 +36,7 @@ pub fn tests() -> TestSuite {
         let value = None
 
         // Act
-        let result = json_encoders.optional_string(value) |> json.to_string()
+        let result = optional_string(value) |> to_string()
 
         // Assert
         result
@@ -46,7 +51,7 @@ pub fn tests() -> TestSuite {
         let value = Some(30)
 
         // Act
-        let result = json_encoders.optional_int(value) |> json.to_string()
+        let result = optional_int(value) |> to_string()
 
         // Assert
         result
@@ -59,7 +64,7 @@ pub fn tests() -> TestSuite {
         let value = None
 
         // Act
-        let result = json_encoders.optional_int(value) |> json.to_string()
+        let result = optional_int(value) |> to_string()
 
         // Assert
         result
@@ -74,7 +79,7 @@ pub fn tests() -> TestSuite {
         let value = Some(19.99)
 
         // Act
-        let result = json_encoders.optional_float(value) |> json.to_string()
+        let result = optional_float(value) |> to_string()
 
         // Assert
         result
@@ -87,7 +92,7 @@ pub fn tests() -> TestSuite {
         let value = None
 
         // Act
-        let result = json_encoders.optional_float(value) |> json.to_string()
+        let result = optional_float(value) |> to_string()
 
         // Assert
         result
@@ -102,7 +107,7 @@ pub fn tests() -> TestSuite {
         let value = Some(True)
 
         // Act
-        let result = json_encoders.optional_bool(value) |> json.to_string()
+        let result = optional_bool(value) |> to_string()
 
         // Assert
         result
@@ -115,7 +120,7 @@ pub fn tests() -> TestSuite {
         let value = None
 
         // Act
-        let result = json_encoders.optional_bool(value) |> json.to_string()
+        let result = optional_bool(value) |> to_string()
 
         // Assert
         result
@@ -127,10 +132,10 @@ pub fn tests() -> TestSuite {
     group("timestamp", [
       it("returns the timestamp as a JSON string for Some", fn() {
         // Arrange
-        let value = Some(timestamp.from_unix_seconds(1_700_000_000))
+        let value = Some(from_unix_seconds(1_700_000_000))
 
         // Act
-        let result = json_encoders.timestamp(value) |> json.to_string()
+        let result = json_encoders.timestamp(value) |> to_string()
 
         // Assert
         result
@@ -143,7 +148,7 @@ pub fn tests() -> TestSuite {
         let value = None
 
         // Act
-        let result = json_encoders.timestamp(value) |> json.to_string()
+        let result = json_encoders.timestamp(value) |> to_string()
 
         // Assert
         result
@@ -155,10 +160,10 @@ pub fn tests() -> TestSuite {
     group("timestamp_to_string", [
       it("returns RFC 3339 in UTC for whole seconds", fn() {
         // Arrange
-        let value = timestamp.from_unix_seconds(1_700_000_000)
+        let value = from_unix_seconds(1_700_000_000)
 
         // Act
-        let result = json_encoders.timestamp_to_string(value)
+        let result = timestamp_to_string(value)
 
         // Assert
         result
@@ -168,11 +173,10 @@ pub fn tests() -> TestSuite {
       }),
       it("shows all nine fraction digits for 5 nanoseconds", fn() {
         // Arrange
-        let value =
-          timestamp.from_unix_seconds_and_nanoseconds(1_700_000_000, 5)
+        let value = from_unix_seconds_and_nanoseconds(1_700_000_000, 5)
 
         // Act
-        let result = json_encoders.timestamp_to_string(value)
+        let result = timestamp_to_string(value)
 
         // Assert
         result
@@ -183,13 +187,10 @@ pub fn tests() -> TestSuite {
       it("removes trailing zeros from the fraction", fn() {
         // Arrange
         let value =
-          timestamp.from_unix_seconds_and_nanoseconds(
-            1_700_000_000,
-            123_000_000,
-          )
+          from_unix_seconds_and_nanoseconds(1_700_000_000, 123_000_000)
 
         // Act
-        let result = json_encoders.timestamp_to_string(value)
+        let result = timestamp_to_string(value)
 
         // Assert
         result
@@ -199,10 +200,10 @@ pub fn tests() -> TestSuite {
       }),
       it("returns a date before 1970 for negative seconds", fn() {
         // Arrange
-        let value = timestamp.from_unix_seconds(-1)
+        let value = from_unix_seconds(-1)
 
         // Act
-        let result = json_encoders.timestamp_to_string(value)
+        let result = timestamp_to_string(value)
 
         // Assert
         result
@@ -212,18 +213,18 @@ pub fn tests() -> TestSuite {
       }),
       it("writes the JSON that the 2.0.0 changelog shows", fn() {
         // Arrange
-        let value = timestamp.from_unix_seconds(1_700_000_000)
+        let value = from_unix_seconds(1_700_000_000)
         // Version 1 wrote the debug text of the value
-        let version_1 = json.string(string.inspect(value)) |> json.to_string()
+        let version_1 = json.string(inspect(value)) |> to_string()
 
         // Act
-        let version_2 = json_encoders.timestamp(Some(value)) |> json.to_string()
+        let version_2 = json_encoders.timestamp(Some(value)) |> to_string()
         let shown = "Before: " <> version_1 <> "\nAfter:  " <> version_2 <> "\n"
 
         // Assert
         shown
         |> should
-        |> be_equal(output_file.read("release_2_0_0_timestamp_text"))
+        |> be_equal(read("release_2_0_0_timestamp_text"))
         |> or_fail_with("Expected the output file of the changelog")
       }),
     ]),

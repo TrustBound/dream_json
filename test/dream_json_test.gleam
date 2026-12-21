@@ -3,10 +3,12 @@ import doc_snippets_test
 import dream_json/guide_getting_started_test
 import dream_json/guide_timestamps_test
 import dream_json/json_encoders_test
-import dream_test/coverage
-import dream_test/reporters/bdd
+import dream_test/coverage.{json_path, minimum_percent, show_missing}
+import dream_test/reporters/bdd.{color}
 import dream_test/reporters/progress
-import dream_test/runner
+import dream_test/runner.{
+  exit_on_failure, progress_reporter, results_reporters, run,
+}
 import readme_snippets_test
 import snippets/guide_getting_started_testing
 import snippets/guide_timestamps_testing
@@ -22,14 +24,14 @@ pub fn main() {
     guide_timestamps_test.tests(),
     guide_timestamps_testing.tests(),
   ])
-  |> runner.progress_reporter(progress.new())
-  |> runner.results_reporters([bdd.new() |> bdd.color()])
+  |> progress_reporter(progress.new())
+  |> results_reporters([bdd.new() |> color()])
   |> runner.coverage(
     coverage.new()
-    |> coverage.show_missing()
-    |> coverage.minimum_percent(100.0)
-    |> coverage.json_path("build/coverage/coverage.json"),
+    |> show_missing()
+    |> minimum_percent(100.0)
+    |> json_path("build/coverage/coverage.json"),
   )
-  |> runner.exit_on_failure()
-  |> runner.run()
+  |> exit_on_failure()
+  |> run()
 }
