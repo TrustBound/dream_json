@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.1] - Unreleased
 
+### Changed
+
+- Run the release checks on main in a separate verification job. The publishing job checks the tag and commit again and records the checksum returned by Hex.
+
 ### Added
 
 - Use `gleam_json` from 3.0.2 and `gleam_time` from 1.6.0. See the [Rangefinder results](COMPATIBILITY.md).
