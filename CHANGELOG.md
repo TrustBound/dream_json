@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The guides now use the same imports as the tested examples. The six encoders keep their signatures and output.
 - The development checks run Dream Standards and verify the pull request checklist.
 
+### Fixed
+
+- Show runtime and development dependencies in separate sections in the [Rangefinder example](COMPATIBILITY_REPORT.md#recommended-gleamtoml).
+
 ## [2.0.0] - 2026-11-24
 
 ### Changed (breaking)
