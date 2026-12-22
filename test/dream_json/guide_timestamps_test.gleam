@@ -3,7 +3,7 @@
 //// output that the guide shows.
 
 import dream_json/json_encoders.{timestamp_to_string}
-import dream_test/matchers.{be_equal, or_fail_with, should}
+import dream_test/matchers.{be_equal, match_regex, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
 import dream_test/unit.{describe, it}
 import gleam/dynamic/decode.{DecodeError, field, optional, success}
@@ -12,9 +12,10 @@ import gleam/list.{append, map}
 import gleam/option.{None, Some}
 import gleam/order
 import gleam/string.{compare, concat, inspect, pad_end, trim_end}
+import gleam/time/calendar.{utc_offset}
 import gleam/time/timestamp.{
   from_unix_seconds, from_unix_seconds_and_nanoseconds, parse_rfc3339,
-  to_unix_seconds_and_nanoseconds,
+  to_rfc3339, to_unix_seconds_and_nanoseconds,
 }
 import output_file.{read}
 import snippets/guide_timestamps_meeting.{
@@ -199,15 +200,42 @@ pub fn tests() -> TestSuite {
       |> be_equal(Error(Nil))
       |> or_fail_with("Expected the five digit year to be refused")
     }),
-    it("limit: a year before 0 gives a broken string", fn() {
+    it("limit: a year before 0 keeps the exact text from gleam_time", fn() {
+      // Arrange
+      let instant = from_unix_seconds(-62_167_219_201)
+      let expected = to_rfc3339(instant, utc_offset)
+
+      // Act
+      let written = timestamp_to_string(instant)
+
+      // Assert
+      written
+      |> should
+      |> be_equal(expected)
+      |> or_fail_with("Expected the exact UTC text including the year padding")
+    }),
+    it("limit: the parser refuses the second before year zero", fn() {
+      // Arrange
+      let written = timestamp_to_string(from_unix_seconds(-62_167_219_201))
+
+      // Act
+      let parsed = parse_rfc3339(written)
+
+      // Assert
+      parsed
+      |> should
+      |> be_equal(Error(Nil))
+      |> or_fail_with("Expected a negative year to be refused")
+    }),
+    it("limit: the last second before year zero has a signed year", fn() {
       // Act
       let written = timestamp_to_string(from_unix_seconds(-62_167_219_201))
 
       // Assert
       written
       |> should
-      |> be_equal("00-1-12-31T23:59:59Z")
-      |> or_fail_with("Expected the string that gleam_time writes today")
+      |> match_regex("^000?-1-12-31T23:59:59Z\\z")
+      |> or_fail_with("Expected the documented UTC second and signed year")
     }),
   ])
 }

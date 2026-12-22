@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The timestamp guide and tests cover both forms of negative year padding from `gleam_time`. Encoding is unchanged.
+
 - The guides now use the same imports as the tested examples. The six encoders keep their signatures and output.
 - The development checks run Dream Standards and verify the pull request checklist.
 
@@ -72,4 +74,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `optional_bool()` - Encode optional boolean to JSON
 - `timestamp()` - Encode optional timestamp to JSON string
 - `timestamp_to_string()` - Convert timestamp to string
-
