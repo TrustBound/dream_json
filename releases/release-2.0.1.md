@@ -12,7 +12,7 @@ Contributors can run Dream Standards with `make check`. The pull request checkli
 
 ## Testing
 
-On Apple silicon with macOS 27.2.1, Erlang/OTP 29 and Gleam 1.19.2, all 49 tests passed. They covered all 16 executable source lines.
+On Apple silicon with macOS 27.2.1, Erlang/OTP 29 and Gleam 1.19.2, all 51 tests passed. They covered all 16 executable source lines.
 
 ## Upgrading
 
