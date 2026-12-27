@@ -42,7 +42,7 @@ Each example below is a complete module. Put it in `src/`, call its public funct
 
 dream_json has one module, `dream_json/json_encoders`. The examples import it as `encoders`. Each of its functions returns a `json.Json` value, so it goes anywhere that `gleam_json` takes one, such as an entry of `json.object`:
 
-### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_json/json_encoders.{optional_int, optional_string} as encoders
@@ -64,7 +64,7 @@ pub fn user_json(created_at: Timestamp) -> String {
 
 Call it with the time `1_700_000_000` seconds after the Unix epoch:
 
-### The JSON of a user <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_getting_started_user_json.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The JSON of a user <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/outputs/guide_getting_started_user_json.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 user_json(timestamp.from_unix_seconds(1_700_000_000))
@@ -82,7 +82,7 @@ Here is what each field does:
 
 In a real program, the values come from a record, and one function turns the record into JSON. Put that function next to the type, so that each handler that returns the record uses the same JSON. Here is an account with each kind of optional field:
 
-### Encode an account record <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_account.gleam#L6-L42"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Encode an account record <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_getting_started_account.gleam#L6-L42"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_json/json_encoders.{
@@ -137,7 +137,7 @@ Each field uses the encoder for its type:
 
 A list endpoint returns many accounts in one body. This code goes in the same module as `account_to_json`. `example_accounts` gives two accounts to try it with: Alice has every field, and Bob has only the required ones.
 
-### Build the body of a list response <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_account.gleam#L44-L77"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Build the body of a list response <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_getting_started_account.gleam#L44-L77"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn accounts_body(accounts: List(Account)) -> String {
@@ -178,7 +178,7 @@ pub fn example_accounts() -> List(Account) {
 
 `json.array` calls `account_to_json` for each account, and `json.to_string` turns the result into the text that you send. `accounts_body(example_accounts())` returns this, on one line:
 
-### The body of both accounts <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_getting_started_accounts_body.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### The body of both accounts <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/outputs/guide_getting_started_accounts_body.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"accounts":[{"id":1,"name":"Alice","nickname":"Al","age":36,"rating":4.5,"newsletter":true,"tags":["admin","beta"],"created_at":"2023-11-14T22:13:20Z","last_login_at":"2023-11-15T22:13:20.25Z"},{"id":2,"name":"Bob","nickname":null,"age":null,"rating":null,"newsletter":null,"tags":null,"created_at":"2023-11-14T23:13:20Z","last_login_at":null}]}
@@ -195,7 +195,7 @@ Look at two things in this output:
 
 Some APIs read a missing key and a `null` key differently. A typical case is a partial update: a missing key means "do not change this field", and `null` means "clear this field". The dream_json encoders always write the key, so for these APIs you build the list of fields yourself, and drop the ones that are `None`:
 
-### Leave out the fields that are None <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_leave_out.gleam#L6-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Leave out the fields that are None <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_getting_started_leave_out.gleam#L6-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import gleam/json.{type Json, int, object, string, to_string}
@@ -260,7 +260,7 @@ An encoder is a pure function, so its test needs no server: build a record, enco
 
 These tests use [dream_test](https://hexdocs.pm/dream_test). Add it as a dev dependency, with the same version range that this package tests with:
 
-### Add dream_test <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/gleam.toml#L22-L23"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Add dream_test <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/gleam.toml#L23-L24"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```toml
 [dev-dependencies]
@@ -269,7 +269,7 @@ dream_test = ">= 3.0.0 and < 4.0.0"
 
 Here is a test module for `account_to_json` from Step 2. It checks one account with every field, and one with every optional field missing:
 
-### Test account_to_json <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_getting_started_testing.gleam#L6-L74"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Test account_to_json <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_getting_started_testing.gleam#L6-L74"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_test/matchers.{be_equal, or_fail_with, should}

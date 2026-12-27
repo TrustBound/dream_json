@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/TrustBound/dream/main/ricky_and_lucy.png" alt="Ricky Moony and Lucy, a moon shaped mascot for Dream with the star shaped mascot for Gleam, each with cute cartoon eyes and a smile" width="200">
 
-<b>Optional values and timestamps to JSON for Gleam. Missing means null.</b>
+<b>Encode and decode optional fields, partial updates and RFC 3339 timestamps in Gleam.</b>
 
 </div>
 
@@ -20,9 +20,13 @@
 
 ## What is Dream JSON?
 
-Dream JSON makes the awkward parts of JSON boring. Missing values and timestamps come out the same way every time, in the form other services expect. Every system that reads your data agrees on what it says, down to the moment. It's a small package that saves you from writing the same careful code in every project.
+Dream JSON extends `gleam/json` with encoders for optional values and decoders that preserve what a sender supplied. Read timestamps as instants and write them in UTC. Distinguish a missing field from an explicit null when an update must leave existing data intact.
 
 ## Features
+
+### Decoding
+
+Use [the decoding guide](https://github.com/TrustBound/dream_json/blob/main/docs/guides/decoding.md) to choose a field decoder. Each works with `gleam/dynamic/decode` and preserves the path to invalid input.
 
 ### Optional values
 
@@ -55,7 +59,7 @@ For APIs that read a missing key and a `null` key differently. [Read more](https
 
 ## A Quick Example
 
-### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/docs/guides/getting-started.md#build-a-user-object-"><img align="right" alt="Guide: Getting started: turn a record into a JSON response" title="Guide: Getting started: turn a record into a JSON response" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
+### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a> <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/docs/guides/getting-started.md#build-a-user-object-"><img align="right" alt="Guide: Getting started: turn a record into a JSON response" title="Guide: Getting started: turn a record into a JSON response" src="https://img.shields.io/badge/%F0%9F%93%96_read-guide-blue.svg?style=flat-square"></a>
 
 ```gleam
 import dream_json/json_encoders.{optional_int, optional_string} as encoders
@@ -85,6 +89,7 @@ gleam add dream_json
 
 ## Guides
 
+- [Decode fields and partial updates](https://github.com/TrustBound/dream_json/blob/main/docs/guides/decoding.md)
 - [Getting started: turn a record into a JSON response](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md): install the package, write an encoder for a record with optional fields and timestamps, build a response body and test it
 - [Send timestamps and read them back](https://github.com/TrustBound/dream_json/blob/main/docs/guides/timestamps.md): the exact RFC 3339 string for each timestamp, a decoder that reads it back, and what to do with bad input
 - [API reference](https://hexdocs.pm/dream_json): every module and function on HexDocs

@@ -2,6 +2,7 @@ import architecture_snippets_test
 import doc_snippets_test
 import dream_json/guide_getting_started_test
 import dream_json/guide_timestamps_test
+import dream_json/json_decoders_test
 import dream_json/json_encoders_test
 import dream_test/coverage.{json_path, minimum_percent, show_missing}
 import dream_test/reporters/bdd.{color}
@@ -16,6 +17,7 @@ import snippets/guide_timestamps_testing
 pub fn main() {
   runner.new([
     json_encoders_test.tests(),
+    json_decoders_test.tests(),
     readme_snippets_test.tests(),
     doc_snippets_test.tests(),
     architecture_snippets_test.tests(),

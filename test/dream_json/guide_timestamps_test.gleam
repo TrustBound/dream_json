@@ -2,6 +2,7 @@
 //// (docs/guides/timestamps.md). Each test asserts the exact value or
 //// output that the guide shows.
 
+import dream_json/json_decoders.{timestamp_decoder}
 import dream_json/json_encoders.{timestamp_to_string}
 import dream_test/matchers.{be_equal, match_regex, or_fail_with, should}
 import dream_test/suite.{type TestSuite}
@@ -19,7 +20,7 @@ import gleam/time/timestamp.{
 }
 import output_file.{read}
 import snippets/guide_timestamps_meeting.{
-  type Meeting, Meeting, meeting_to_json, read_meeting, timestamp_decoder,
+  type Meeting, Meeting, meeting_to_json, read_meeting,
 }
 
 pub fn tests() -> TestSuite {

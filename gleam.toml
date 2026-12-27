@@ -1,6 +1,6 @@
 name = "dream_json"
-version = "2.0.1"
-description = "Optional values and timestamps to JSON for Gleam. Missing means null."
+version = "2.1.0"
+description = "JSON encoders and decoders for optional fields, partial updates and RFC 3339 timestamps in Gleam."
 licences = ["MIT"]
 repository = { type = "github", user = "TrustBound", repo = "dream_json" }
 links = [
@@ -10,6 +10,7 @@ links = [
 
 [documentation]
 pages = [
+    { title = "Decoding", path = "guides/decoding.html", source = "./docs/guides/decoding.md" },
     { title = "Getting started", path = "guides/getting-started.html", source = "./docs/guides/getting-started.md" },
     { title = "Timestamps", path = "guides/timestamps.html", source = "./docs/guides/timestamps.md" },
 ]
