@@ -7,7 +7,7 @@
 ////
 //// ## Quick Start
 ////
-//// ### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+//// ### Build a user object <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/quick_start.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ////
 //// ```gleam
 //// import dream_json/json_encoders.{optional_int, optional_string} as encoders
@@ -58,7 +58,7 @@ import gleam/time/timestamp
 ///
 /// ## Example
 ///
-/// ### Encode optional names <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional names <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_optional_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders.{optional_string}
@@ -100,7 +100,7 @@ pub fn optional_string(value: Option(String)) -> Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional IDs <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_int.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional IDs <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_optional_int.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders.{optional_int}
@@ -143,7 +143,7 @@ pub fn optional_int(value: Option(Int)) -> Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional times <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional times <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_timestamp.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders as encoders
@@ -194,7 +194,7 @@ pub fn timestamp(ts: Option(timestamp.Timestamp)) -> Json {
 ///
 /// ## Example
 ///
-/// ### Convert a timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp_to_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Convert a timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_timestamp_to_string.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders.{timestamp_to_string}
@@ -228,7 +228,7 @@ pub fn timestamp_to_string(ts: timestamp.Timestamp) -> String {
 ///
 /// ## Example
 ///
-/// ### Encode optional prices <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_float.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional prices <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_optional_float.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders.{optional_float}
@@ -269,7 +269,7 @@ pub fn optional_float(value: Option(Float)) -> Json {
 ///
 /// ## Example
 ///
-/// ### Encode optional flags <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_optional_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+/// ### Encode optional flags <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_optional_bool.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 ///
 /// ```gleam
 /// import dream_json/json_encoders.{optional_bool}

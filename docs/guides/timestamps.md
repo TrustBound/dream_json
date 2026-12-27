@@ -23,7 +23,7 @@ In this guide, you build these things:
 
 - Write a required and an optional timestamp into a JSON object.
 - Know the exact string for whole seconds, fractions of a second and times before 1970.
-- Write a decoder that reads an RFC 3339 string into a `Timestamp`.
+- Use a decoder that reads an RFC 3339 string into a `Timestamp`.
 - Read a whole record back, with an end time that can be `null` or missing.
 - Turn bad input into a message that names the field.
 - Test that a record survives the trip to JSON and back.
@@ -42,7 +42,7 @@ Each example is a complete module, or code that goes in the module of the step b
 
 `timestamp_to_string` turns a `Timestamp` into its RFC 3339 string. Use it when the time is always there:
 
-### Convert a timestamp to its RFC 3339 string <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/doc_timestamp_to_string.gleam#L5-L11"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Convert a timestamp to its RFC 3339 string <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/doc_timestamp_to_string.gleam#L5-L11"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_json/json_encoders.{timestamp_to_string}
@@ -58,19 +58,18 @@ pub fn launch_time() -> String {
 
 Most records have both kinds of time: one that is always set, and one that can be missing. Here is a meeting with a start time and an optional end time. The module also holds the decoders of the next steps, so it imports what they need too:
 
-### Write a meeting with two timestamps <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L6-L28"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Write a meeting with two timestamps <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_timestamps_meeting.gleam#L6-L27"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
+import dream_json/json_decoders.{optional_timestamp_decoder, timestamp_decoder}
 import dream_json/json_encoders.{timestamp_to_string} as encoders
-import gleam/dynamic/decode.{
-  type Decoder, failure, field, optional, optional_field, success, then,
-}
+import gleam/dynamic/decode.{type Decoder, field, optional_field, success}
 import gleam/json.{UnableToDecode, object, parse, to_string}
 import gleam/list.{map}
 import gleam/option.{type Option, None}
 import gleam/result.{map_error}
 import gleam/string.{join}
-import gleam/time/timestamp.{type Timestamp, parse_rfc3339, unix_epoch}
+import gleam/time/timestamp.{type Timestamp}
 
 pub type Meeting {
   Meeting(title: String, starts_at: Timestamp, ends_at: Option(Timestamp))
@@ -88,7 +87,7 @@ pub fn meeting_to_json(meeting: Meeting) -> String {
 
 The start time goes through `timestamp_to_string` and `json.string`. The end time goes through `encoders.timestamp`, which does the same for `Some` and writes `null` for `None`. For a meeting that starts at `1_700_000_000` seconds and has no end time, `meeting_to_json` returns:
 
-### A meeting with no end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_meeting_without_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A meeting with no end time <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/outputs/guide_timestamps_meeting_without_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"title":"Standup","starts_at":"2023-11-14T22:13:20Z","ends_at":null}
@@ -96,7 +95,7 @@ The start time goes through `timestamp_to_string` and `json.string`. The end tim
 
 With an end time of `1_700_001_800` seconds and 250,000,000 nanoseconds, it returns:
 
-### A meeting with an end time <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_meeting_with_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### A meeting with an end time <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/outputs/guide_timestamps_meeting_with_end.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 {"title":"Standup","starts_at":"2023-11-14T22:13:20Z","ends_at":"2023-11-14T22:43:20.25Z"}
@@ -117,35 +116,37 @@ So the length of the string changes with the fraction. Do not cut the string at 
 
 ## Step 2: Decode one timestamp
 
-To read the string back, decode it as a string, then parse it with `timestamp.parse_rfc3339` from `gleam_time`. This function goes in the same module as `meeting_to_json`:
+Pass `timestamp_decoder()` from `dream_json/json_decoders` to `json.parse`.
+The decoder reads a string with `gleam_time`'s RFC 3339 parser. Malformed
+strings report an expected `Timestamp`, and non-string values report an
+expected `String`. Use `optional_timestamp_decoder()` for a nullable value.
 
-### Decode an RFC 3339 string into a Timestamp <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L30-L36"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Read a required start and nullable end <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/time_decoders.gleam"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
-pub fn timestamp_decoder() -> Decoder(Timestamp) {
-  use text <- then(decode.string)
-  case parse_rfc3339(text) {
-    Ok(time) -> success(time)
-    Error(Nil) -> failure(unix_epoch, "Timestamp")
-  }
+import dream_json/json_decoders.{optional_timestamp_decoder, timestamp_decoder}
+import gleam/dynamic/decode.{type Decoder, field, success}
+import gleam/option.{type Option}
+import gleam/time/timestamp.{type Timestamp}
+
+pub fn period_decoder() -> Decoder(#(Timestamp, Option(Timestamp))) {
+  use start <- field("start", timestamp_decoder())
+  use end <- field("end", optional_timestamp_decoder())
+  success(#(start, end))
 }
 ```
 
-`decode.then` runs the second part only when the value is a string. `parse_rfc3339` returns `Ok(time)` for a valid string, and the decoder succeeds with that time. For any other string it returns `Error(Nil)`, and `decode.failure` reports that the field expected a `Timestamp`. The first argument of `decode.failure` is a placeholder value that the decoder needs, and your code never sees it.
-
-`parse_rfc3339` reads every string that dream_json writes, with all nine digits of the fraction, so the round trip gives you back the same `Timestamp`.
-
 ## Step 3: Decode a whole record
 
-Now use `timestamp_decoder` for both fields of the meeting:
+The meeting accepts either a missing or a null end time.
 
-### Decode a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L38-L43"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Decode a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_timestamps_meeting.gleam#L29-L34"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn meeting_decoder() -> Decoder(Meeting) {
   use title <- field("title", decode.string)
   use starts_at <- field("starts_at", timestamp_decoder())
-  use ends_at <- optional_field("ends_at", None, optional(timestamp_decoder()))
+  use ends_at <- optional_field("ends_at", None, optional_timestamp_decoder())
   success(Meeting(title:, starts_at:, ends_at:))
 }
 ```
@@ -153,7 +154,7 @@ pub fn meeting_decoder() -> Decoder(Meeting) {
 The two time fields need different decoders:
 
 - `starts_at` must be there, so it uses `decode.field`.
-- `ends_at` can be `null`, because that is what `encoders.timestamp` writes for `None`. `decode.optional` reads `null` as `None`. It goes inside `decode.optional_field`, which also reads a missing key as `None`, the default in its second argument. That way the decoder also accepts JSON from a program that leaves the key out.
+- `ends_at` may be missing or null. The field decoder supplies `None` for absence, and `optional_timestamp_decoder()` handles null.
 
 Parse a body with `json.parse(body, meeting_decoder())`. For the second output of Step 1, it returns the same meeting that you encoded: `Ok(Meeting(title: "Standup", starts_at: ..., ends_at: Some(...)))`, with 250,000,000 nanoseconds in the end time. For `{"title":"Standup","starts_at":"2023-11-14T22:13:20Z"}`, with no `ends_at` key, the end time is `None`.
 
@@ -161,7 +162,7 @@ Parse a body with `json.parse(body, meeting_decoder())`. For the second output o
 
 When the JSON comes from outside your program, such as the body of a request, you need to say what is wrong with it. `json.parse` returns a `json.DecodeError`, which tells you the field, what the decoder expected and what it found. This code turns that into a message that you can send back with a `400` response:
 
-### Read a meeting and describe bad input <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_meeting.gleam#L45-L63"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Read a meeting and describe bad input <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_timestamps_meeting.gleam#L36-L54"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 pub fn read_meeting(body: String) -> Result(Meeting, String) {
@@ -187,7 +188,7 @@ fn describe_field_error(error: decode.DecodeError) -> String {
 
 `read_meeting` returns `Ok(meeting)` for good input, and `Error(message)` for bad input. Here is what it returns for the input that you meet in real use:
 
-### What read_meeting returns <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/outputs/guide_timestamps_read_meeting.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### What read_meeting returns <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/outputs/guide_timestamps_read_meeting.txt"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```text
 "starts_at":"2023-11-14T23:13:20+01:00"   -> Ok, starts_at is 2023-11-14T22:13:20Z
@@ -208,8 +209,8 @@ no "starts_at" key                        -> Error("starts_at: expected Field, f
 | Write a time that can be missing | `encoders.timestamp(option)` | The string for `Some`, `null` for `None`. |
 | Write a time with a local offset, such as `+01:00` | `timestamp.to_rfc3339(t, offset)` from `gleam_time` | dream_json always writes UTC. |
 | Read a time that must be there | `decode.field(name, timestamp_decoder())` | A missing key or a bad string is an error. |
-| Read a time that can be `null` | `decode.field(name, decode.optional(timestamp_decoder()))` | `null` becomes `None`. A missing key is still an error. |
-| Read a time that can be `null` or missing | `decode.optional_field(name, None, decode.optional(timestamp_decoder()))` | Both become `None`. |
+| Read a time that can be `null` | `decode.field(name, optional_timestamp_decoder())` | `null` becomes `None`. A missing key is still an error. |
+| Read a time that can be `null` or missing | `decode.optional_field(name, None, optional_timestamp_decoder())` | Both become `None`. |
 
 ## What can go wrong
 
@@ -228,7 +229,7 @@ The strongest test for a pair of encoder and decoder is a round trip: encode a v
 
 These tests use [dream_test](https://hexdocs.pm/dream_test), added as the [getting started guide](https://github.com/TrustBound/dream_json/blob/main/docs/guides/getting-started.md#test-your-encoder) shows. Here is a test module for the meeting code:
 
-### Test the round trip of a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/test/snippets/guide_timestamps_testing.gleam#L6-L67"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Test the round trip of a meeting <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/test/snippets/guide_timestamps_testing.gleam#L6-L67"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```gleam
 import dream_test/matchers.{be_equal, or_fail_with, should}
