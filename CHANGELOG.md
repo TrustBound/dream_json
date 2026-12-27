@@ -11,18 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Compose timestamp and field decoders with Gleam. Preserve the distinction between an omitted key, explicit null and a supplied value in partial updates. Existing encoders are unchanged.
 
-## [2.0.1] - Unreleased
-
-### Changed
-
-- Run the release checks on main in a separate verification job. The publishing job checks the tag and commit again and records the checksum returned by Hex.
-
-### Added
-
 - Use `gleam_json` from 3.0.2 and `gleam_time` from 1.6.0. See the [Rangefinder results](COMPATIBILITY.md).
 
 ### Changed
 
+- Run the release checks on main in a separate verification job. The publishing job checks the tag and commit again and records the checksum returned by Hex.
 - The timestamp guide and tests cover both forms of negative year padding from `gleam_time`. Encoding is unchanged.
 
 - The guides now use the same imports as the tested examples. The six encoders keep their signatures and output.

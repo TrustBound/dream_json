@@ -49,7 +49,7 @@ No quick wins identified - your version constraints are already optimal!
 
 Keep the runtime and development requirements in their respective sections of `gleam.toml`.
 
-### Runtime dependencies <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/gleam.toml#L17-L20"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Runtime dependencies <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/gleam.toml#L18-L21"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```toml
 [dependencies]
@@ -58,7 +58,7 @@ gleam_json = ">= 3.0.2 and < 4.0.0"
 gleam_time = ">= 1.6.0 and < 2.0.0"
 ```
 
-### Development dependencies <a href="https://github.com/TrustBound/dream_json/blob/2.0.1/gleam.toml#L22-L26"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
+### Development dependencies <a href="https://github.com/TrustBound/dream_json/blob/2.1.0/gleam.toml#L23-L27"><img align="right" alt="Tested snippet" src="https://img.shields.io/badge/%F0%9F%A7%AA_tested-snippet-lightgreen.svg?style=flat-square"></a>
 
 ```toml
 [dev-dependencies]
